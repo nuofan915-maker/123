@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.14'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,12 +30,14 @@ jobs:
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
             cmake libffi-dev libssl-dev automake
       - name: Install Buildozer
-        run: python -m pip install buildozer setuptools cython==0.29.34
+        run: |
+          python -m pip install git+https://github.com/kivy/buildozer
+          python -m pip install legacy-cgi setuptools cython==0.29.34
       - name: Use stable Android SDK tools
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+            "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
           ln -s "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
           python -c 'import os,pathlib; p=pathlib.Path("buildozer.spec"); p.write_text(p.read_text().replace("[buildozer]", "android.sdk_path = "+os.environ["ANDROID_SDK_ROOT"]+"\nandroid.skip_update = True\n\n[buildozer]"))'
