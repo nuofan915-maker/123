@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,png
 source.exclude_dirs = tests,build,dist,termux,.git,.buildozer
 version = 1.0.0
-requirements = python3,kivy
+requirements = python3,kivy,charset-normalizer==2.1.1
 orientation = portrait
 fullscreen = 0
 icon.filename = android_icon.png
