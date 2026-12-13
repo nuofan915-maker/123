@@ -40,11 +40,22 @@ jobs:
           ln -s "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
           python -c 'import os,pathlib; p=pathlib.Path("buildozer.spec"); p.write_text(p.read_text().replace("[buildozer]", "android.sdk_path = "+os.environ["ANDROID_SDK_ROOT"]+"\nandroid.skip_update = True\n\n[buildozer]"))'
       - name: Build debug APK
-        run: buildozer -v android debug
+        run: |
+          set +e
+          buildozer -v android debug > build.log 2>&1
+          result=$?
+          tail -n 180 build.log
+          exit "$result"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: unit-convert-apk
           path: bin/*.apk
           if-no-files-found: error
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
