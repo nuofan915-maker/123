@@ -1,0 +1,83 @@
+# Unit Convert
+
+Windows 10、Android Termux 和 Android APK 共用换算核心的离线单位换算器。Python 3.9+；CLI/Termux 换算只用标准库，APK 界面使用 Kivy。
+
+## Android APK（优先交付方向）
+
+项目根目录的 `main.py` 是独立的触屏界面，仍调用 `unit_convert/` 中的同一份换算核心。界面依赖 Kivy；APK 使用 Buildozer 和 python-for-android 打包，因此“零第三方依赖”只适用于原 CLI/Termux 运行方式。APK 安装后无需 Termux 或 Termux:Widget。
+
+在 Linux 或 WSL Ubuntu 中安装 [Buildozer 构建环境](https://buildozer.readthedocs.io/en/latest/installation/)，进入本项目目录后执行：
+
+```bash
+buildozer -v android debug
+```
+
+生成的调试 APK 位于 `bin/`。首次构建会下载 Android SDK、NDK 和 Python/Android 组件，必须能访问网络。当前项目附带 `buildozer.spec`，默认只生成适合 ARM64 手机的 APK。APK 尚未在 Realme GT5 上安装验收。
+
+图标文件是项目根目录的 `android_icon.png`。可直接换成自己的方形 PNG，再重新构建 APK；也可运行 `python make_android_icon.py` 恢复示例图标。安装后的应用图标不能在应用内部随意更换，需重新构建安装包。该触屏界面有类别与单位下拉选择、交换按钮，以及 `m → km`、`C → F`、`GB → GiB` 快捷按钮。
+
+## 快速使用
+
+- 双击 `convert.pyw` 打开 GUI。此文件默认指向 `D:\codexwork`，因此项目不要随意移动。
+- 在项目目录运行 `python -m unit_convert` 也会打开 GUI。
+- 运行 `python -m unit_convert 5 km mi` 使用 CLI。有参数会进入 CLI。
+- 运行 `python -m unit_convert --dialog` 进入适合 Termux:Widget 的逐行输入模式。输入 `100 C`、`F` 即得到结果；第一行直接回车会复用上次的数值和源单位；输入 `q` 退出。
+
+更多命令：`--categories`、`--list length`、`--search 公里`、`--interactive`、`--paste`（从标准输入读取一行 `value from to`）、`--version`。进制示例：`python -m unit_convert 0xff --to-base 2`；无前缀数字默认十进制，亦可指定 `--from-base 10 --to-base 16`。普通换算支持 `5km mi`、`1,000 m km`、`5k m km`。
+
+`--list` 只显示符号与 factor，适合手机窄屏；用 `--search` 查询单位全称。
+
+## Realme GT5 / Termux 桌面图标
+
+1. 安装同一来源、签名匹配的 Termux 和 Termux:Widget（例如均从 F-Droid 安装）。
+2. 在 Termux 中打开项目目录并安装：
+
+   ```bash
+   pkg update && pkg install python git
+   pip install .
+   alias uc="python -m unit_convert"
+   ```
+
+3. 安装桌面脚本并赋予执行权限：
+
+   ```bash
+   mkdir -p ~/.shortcuts
+   cp termux/unit-convert.sh ~/.shortcuts/unit-convert.sh
+   chmod +x ~/.shortcuts/unit-convert.sh
+   ```
+
+4. 在手机桌面长按 → 添加小部件 → Termux:Widget → 选择 `unit-convert.sh`。点击后脚本在 Termux 前台终端运行，按提示逐行输入。若小部件未显示新脚本，按其刷新按钮。
+
+要给桌面快捷方式设置自定义图标，可把 PNG 图片放在 `~/.shortcuts/icons/unit-convert.sh.png`，再从 Termux:Widget 创建快捷方式。此功能及具体显示效果需在手机启动器上验证。
+
+脚本使用 Termux bash 的绝对路径，并显式设置 `PATH`。首次点击时若 Termux 尚未在后台运行，启动延迟几秒属正常现象。可用 `printf '100 C\nF\nq\n' | python -m unit_convert --dialog` 检查输入流程。
+
+手机验收：在 Termux 中执行 `python --version`、`python -m unittest discover tests` 和上述 `printf` 命令；执行 `test -x ~/.shortcuts/unit-convert.sh && echo executable` 检查权限。然后点击桌面入口，实测输入 `100 C`、`F`、`q` 是否能逐行交互。若小部件无法自动打开前台终端，检查 Termux 的“显示在其他应用上层”权限。
+
+## 桌面入口
+
+**方式 A（推荐）**：双击 `install.bat`。它会在当前用户桌面生成 `convert.pyw`，并自动写入当前项目根目录。项目移动后请重新运行。电脑必须安装 Python 并关联 `.pyw`。
+
+**方式 B**：运行 `python -m pip install .`，然后创建指向 `python -m unit_convert` 的桌面快捷方式。`pip install .` 需要构建工具 setuptools；普通源码运行不需要安装依赖。
+
+也可以选用打包版 `dist\unit-convert.exe`，双击即可打开 GUI，无需在目标电脑安装 Python。要自行打包，先安装 PyInstaller，再在项目根目录运行：
+
+```powershell
+python -m pip install pyinstaller
+python -m PyInstaller --noconsole --onefile --name unit-convert unit_convert/__main__.py
+```
+
+## 验证
+
+```powershell
+python -m unittest discover tests
+```
+
+GUI 手动验收：双击打开 → 选择温度 → 输入 `100`，源单位选 `C`，目标单位选 `F` → 点击换算看到 `212 F` → 切换类别并确认两个单位下拉框随之刷新。再检查【单位表】、【关于】、回车换算、错误红字提示、进制前缀和任意进制输入。
+
+## 说明
+
+数据单位中 KB/MB/GB 使用 1000 倍，KiB/MiB/GiB 使用 1024 倍。温度经摄氏度中转。结果使用 6 位有效数字，极大或极小值用科学计数法。进制换算仅支持非负整数。
+
+本项目采用 MIT 许可证，见 `LICENSE`。
+
