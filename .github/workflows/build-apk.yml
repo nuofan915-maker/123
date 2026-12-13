@@ -27,6 +27,12 @@ jobs:
             cmake libffi-dev libssl-dev automake
       - name: Install Buildozer
         run: python -m pip install buildozer setuptools cython==0.29.34
+      - name: Use stable Android SDK tools
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          printf '\nandroid.sdk_path = %s\nandroid.skip_update = True\n' "$ANDROID_SDK_ROOT" >> buildozer.spec
       - name: Build debug APK
         run: buildozer -v android debug
       - name: Upload APK
