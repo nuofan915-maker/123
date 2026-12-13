@@ -32,7 +32,7 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-          printf '\nandroid.sdk_path = %s\nandroid.skip_update = True\n' "$ANDROID_SDK_ROOT" >> buildozer.spec
+          python -c 'import os,pathlib; p=pathlib.Path("buildozer.spec"); p.write_text(p.read_text().replace("[buildozer]", "android.sdk_path = "+os.environ["ANDROID_SDK_ROOT"]+"\nandroid.skip_update = True\n\n[buildozer]"))'
       - name: Build debug APK
         run: buildozer -v android debug
       - name: Upload APK
