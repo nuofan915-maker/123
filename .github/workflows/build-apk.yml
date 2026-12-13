@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install system build tools
         run: |
           sudo apt-get update
@@ -32,6 +36,8 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
+          ln -s "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
           python -c 'import os,pathlib; p=pathlib.Path("buildozer.spec"); p.write_text(p.read_text().replace("[buildozer]", "android.sdk_path = "+os.environ["ANDROID_SDK_ROOT"]+"\nandroid.skip_update = True\n\n[buildozer]"))'
       - name: Build debug APK
         run: buildozer -v android debug
