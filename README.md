@@ -1,4 +1,4 @@
-# Unit Convert
+# 单位换算
 
 Windows 10、Android Termux 和 Android APK 共用换算核心的离线单位换算器。Python 3.9+；CLI/Termux 换算只用标准库，APK 界面使用 Kivy。
 
@@ -12,7 +12,9 @@ Windows 10、Android Termux 和 Android APK 共用换算核心的离线单位换
 buildozer -v android debug
 ```
 
-生成的调试 APK 位于 `bin/`。首次构建会下载 Android SDK、NDK 和 Python/Android 组件，必须能访问网络。当前项目附带 `buildozer.spec`，默认只生成适合 ARM64 手机的 APK。APK 尚未在 Realme GT5 上安装验收。
+生成的调试 APK 位于 `bin/`。首次构建会下载 Android SDK、NDK 和 Python/Android 组件，必须能访问网络。当前项目附带 `buildozer.spec`，默认只生成适合 ARM64 手机的 APK。
+
+GitHub Actions [第 8 次构建](https://github.com/nuofan915-maker/123/actions/runs/49122949267) 已成功生成 `unitconvert-1.0.0-arm64-v8a-debug.apk`。在该页面下载 `unit-convert-apk` 构建产物 ZIP，解压后把 APK 传到手机并安装。它是调试签名的安装包，尚未在 Realme GT5 上启动验收。
 
 图标文件是项目根目录的 `android_icon.png`。可直接换成自己的方形 PNG，再重新构建 APK；也可运行 `python make_android_icon.py` 恢复示例图标。安装后的应用图标不能在应用内部随意更换，需重新构建安装包。该触屏界面有类别与单位下拉选择、交换按钮，以及 `m → km`、`C → F`、`GB → GiB` 快捷按钮。
 
@@ -56,15 +58,16 @@ buildozer -v android debug
 
 ## 桌面入口
 
-**方式 A（推荐）**：双击 `install.bat`。它会在当前用户桌面生成 `convert.pyw`，并自动写入当前项目根目录。项目移动后请重新运行。电脑必须安装 Python 并关联 `.pyw`。
+**方式 A（推荐）**：先确认 `dist\单位换算.exe` 已生成，再双击 `install.bat`。它会在桌面创建带换算图标的 **单位换算** 快捷方式，指向项目中的 exe；双击快捷方式即可打开 GUI，目标电脑不需要安装 Python。项目移动后请重新运行安装脚本。项目根目录的 `convert.pyw` 仍可作为源码运行入口。
 
 **方式 B**：运行 `python -m pip install .`，然后创建指向 `python -m unit_convert` 的桌面快捷方式。`pip install .` 需要构建工具 setuptools；普通源码运行不需要安装依赖。
 
-也可以选用打包版 `dist\unit-convert.exe`，双击即可打开 GUI，无需在目标电脑安装 Python。要自行打包，先安装 PyInstaller，再在项目根目录运行：
+也可以选用打包版 `dist\单位换算.exe`，双击即可打开 GUI，无需在目标电脑安装 Python。要自行打包，先安装 PyInstaller，再在项目根目录运行：
 
 ```powershell
 python -m pip install pyinstaller
-python -m PyInstaller --noconsole --onefile --name unit-convert unit_convert/__main__.py
+python make_desktop_icon.py
+python -m PyInstaller --noconsole --onefile --name 单位换算 --icon assets/unit-convert.ico --add-data "assets/unit-convert.ico;assets" unit_convert/__main__.py
 ```
 
 ## 验证
@@ -73,7 +76,7 @@ python -m PyInstaller --noconsole --onefile --name unit-convert unit_convert/__m
 python -m unittest discover tests
 ```
 
-GUI 手动验收：双击打开 → 选择温度 → 输入 `100`，源单位选 `C`，目标单位选 `F` → 点击换算看到 `212 F` → 切换类别并确认两个单位下拉框随之刷新。再检查【单位表】、【关于】、回车换算、错误红字提示、进制前缀和任意进制输入。
+GUI 手动验收：双击打开 → 在左侧选择温度 → 输入 `100`，原单位选 `C`，目标单位选 `F` → 点击换算看到 `212 F` → 切换类别并确认两个单位下拉框随之刷新。搜索 `公里` 或近似拼写 `kilomter`，双击结果确认定位到对应原单位。输入 `5cm` 时只取数值 `5`，按下拉框中选定的原单位换算；输入 `5乱码` 应显示错误。再检查【单位表】、【关于】、回车换算、进制前缀和任意进制输入。
 
 ## 说明
 
