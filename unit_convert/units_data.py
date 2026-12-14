@@ -117,4 +117,3 @@ UNITS = {
 CATEGORY_ZH = {"length":"长度", "weight":"重量", "temperature":"温度", "area":"面积", "volume":"体积", "time":"时间", "speed":"速度", "data":"数据", "pressure":"压力", "energy":"能量", "power":"功率", "angle":"角度", "base":"进制"}
 
 assert sum(len(c["units"]) for c in UNITS.values()) >= 100
-

@@ -30,4 +30,3 @@ def unsupported(detail):
 
 def missing_args():
     return ConvertError(5, "缺少参数：Usage: unit-convert <value> <from> <to>", "普通换算需要数值、源单位和目标单位。", "补齐参数，或运行 --interactive 进入交互模式。", "unit-convert 5 km mi")
-

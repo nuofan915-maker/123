@@ -4,7 +4,46 @@ import difflib
 import math
 import re
 from .errors import bad_number, unknown_unit
-from .units_data import UNITS
+from .units_data import CATEGORY_ZH, UNITS
+
+CATEGORY_PINYIN = {
+    "length": "changdu", "weight": "zhongliang", "temperature": "wendu",
+    "area": "mianji", "volume": "tiji", "time": "shijian",
+    "speed": "sudu", "data": "shuju", "pressure": "yali",
+    "energy": "nengliang", "power": "gonglv", "angle": "jiaodu",
+    "base": "jinzhi",
+}
+
+
+def search_categories(query):
+    """Rank category matches for Chinese, English and pinyin, including prefixes."""
+    key = query.strip().casefold().replace(" ", "")
+    if not key:
+        return []
+    scores = []
+    for cat, zh in CATEGORY_ZH.items():
+        aliases = tuple(alias.casefold() for alias in (cat, zh, CATEGORY_PINYIN[cat]))
+        if key in aliases:
+            score = 1.0
+        elif len(key) >= 2 and any(alias.startswith(key) for alias in aliases):
+            score = .9
+        elif len(key) >= 5 and key.isascii():
+            score = max(difflib.SequenceMatcher(None, key, alias).ratio()
+                        for alias in (cat, CATEGORY_PINYIN[cat]))
+        else:
+            score = 0
+        if score >= .72:
+            scores.append((score, cat))
+    scores.sort(key=lambda item: (-item[0], item[1]))
+    return scores
+
+
+def search_category(query):
+    """Return a confident single category match, if one exists."""
+    scores = search_categories(query)
+    if not scores:
+        return None
+    return scores[0][1] if len(scores) == 1 or scores[0][0] - scores[1][0] >= .06 else None
 
 
 EXACT = {}
@@ -77,3 +116,49 @@ def split_glued(raw):
             return number[:-1], joined
     return number, unit
 
+
+def parse_gui_value(raw):
+    """Read the number in a GUI input; a recognizable unit suffix is ignored."""
+    text = str(raw).strip()
+    try:
+        return parse_number(text), ""
+    except ValueError:
+        pass
+    parts = text.split(maxsplit=1)
+    if len(parts) == 2:
+        number_text, suffix = parts
+    else:
+        glued = split_glued(text)
+        if not glued:
+            raise bad_number(raw)
+        number_text, suffix = glued
+    number = parse_number(number_text)
+    _, canonical, _ = resolve_unit(suffix.strip())
+    return number, canonical
+
+
+def search_units(query, limit=8):
+    """Search symbols, English names and Chinese names, including close matches."""
+    key = query.strip().casefold()
+    if not key:
+        return []
+    found = []
+    for cat, data in UNITS.items():
+        for sym, info in data["units"].items():
+            names = [sym, info["name_en"], info["name_zh"], *info["aliases"]]
+            scores = []
+            for name in names:
+                folded = name.casefold()
+                if key == folded:
+                    scores.append(1.0)
+                elif folded.startswith(key):
+                    scores.append(.95)
+                elif key in folded:
+                    scores.append(.8)
+                else:
+                    scores.append(difflib.SequenceMatcher(None, key, folded).ratio() * .7)
+            score = max(scores)
+            if score >= .42:
+                found.append((score, cat, sym, info["name_zh"]))
+    found.sort(key=lambda item: (-item[0], item[1], item[2]))
+    return [(cat, sym, zh) for _, cat, sym, zh in found[:limit]]

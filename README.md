@@ -16,7 +16,9 @@ buildozer -v android debug
 
 GitHub Actions [第 8 次构建](https://github.com/nuofan915-maker/123/actions/runs/49122949267) 已成功生成 `unitconvert-1.0.0-arm64-v8a-debug.apk`。在该页面下载 `unit-convert-apk` 构建产物 ZIP，解压后把 APK 传到手机并安装。它是调试签名的安装包，尚未在 Realme GT5 上启动验收。
 
-图标文件是项目根目录的 `android_icon.png`。可直接换成自己的方形 PNG，再重新构建 APK；也可运行 `python make_android_icon.py` 恢复示例图标。安装后的应用图标不能在应用内部随意更换，需重新构建安装包。该触屏界面有类别与单位下拉选择、交换按钮，以及 `m → km`、`C → F`、`GB → GiB` 快捷按钮。
+图标文件是项目根目录的 `android_icon.png`。可直接换成自己的方形 PNG，再重新构建 APK；也可运行 `python make_android_icon.py` 恢复示例图标。安装后的应用图标不能在应用内部随意更换，需重新构建安装包。该触屏界面有左侧类别列表、单位模糊搜索、原单位和目标单位选择框及交换按钮。搜索完整类别名（例如“长度”或“length”）会立即切换类别，无需再点搜索结果；输入单位名则实时显示候选。点击按钮或单位选择框会播放短提示音。
+
+界面所有文字均已更换字体：标题与左侧类别使用 Ma Shan Zheng，搜索、输入、单位、按钮、提示和结果使用更易辨认的霞鹜文楷。两款字体随包附带，许可证分别见 `assets/fonts/OFL-MaShanZheng.txt` 和 `assets/fonts/OFL-LXGWWenKai.txt`。提示音在 `assets/tap.wav`，可用 `python make_tap_sound.py` 重新生成。
 
 ## 快速使用
 
@@ -67,7 +69,8 @@ GitHub Actions [第 8 次构建](https://github.com/nuofan915-maker/123/actions/
 ```powershell
 python -m pip install pyinstaller
 python make_desktop_icon.py
-python -m PyInstaller --noconsole --onefile --name 单位换算 --icon assets/unit-convert.ico --add-data "assets/unit-convert.ico;assets" unit_convert/__main__.py
+python make_ui_sounds.py
+python -m PyInstaller --noconsole --onefile --name 单位换算 --icon assets/unit-convert.ico --add-data "assets;assets" unit_convert/__main__.py
 ```
 
 ## 验证
@@ -76,11 +79,10 @@ python -m PyInstaller --noconsole --onefile --name 单位换算 --icon assets/un
 python -m unittest discover tests
 ```
 
-GUI 手动验收：双击打开 → 在左侧选择温度 → 输入 `100`，原单位选 `C`，目标单位选 `F` → 点击换算看到 `212 F` → 切换类别并确认两个单位下拉框随之刷新。搜索 `公里` 或近似拼写 `kilomter`，双击结果确认定位到对应原单位。输入 `5cm` 时只取数值 `5`，按下拉框中选定的原单位换算；输入 `5乱码` 应显示错误。再检查【单位表】、【关于】、回车换算、进制前缀和任意进制输入。
+GUI 手动验收：双击打开 → 在左侧选择温度 → 输入 `100`，原单位选 `C`，目标单位选 `F` → 点击换算看到 `212 F` → 切换类别并确认两个单位下拉框随之刷新。搜索 `长度`、`cha`、`chan`、`changdu` 或 `changdi` 应显示“长度”类别并实时切换，不用再点搜索结果；搜索 `公里` 或近似拼写 `kilomter` 可双击结果定位到对应原单位。输入 `5cm` 时只取数值 `5`，按下拉框中选定的原单位换算；输入 `5乱码` 应显示错误。悬停或点击控件应有轻柔音效，可用右下角“音效”开关关闭，也可选“柔铃”“水滴”“木音”。再检查【单位表】、【关于】、回车换算、进制前缀和任意进制输入。
 
 ## 说明
 
 数据单位中 KB/MB/GB 使用 1000 倍，KiB/MiB/GiB 使用 1024 倍。温度经摄氏度中转。结果使用 6 位有效数字，极大或极小值用科学计数法。进制换算仅支持非负整数。
 
 本项目采用 MIT 许可证，见 `LICENSE`。
-

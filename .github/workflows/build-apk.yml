@@ -16,6 +16,24 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Download licensed UI fonts and create tap sound
+        run: |
+          mkdir -p assets/fonts
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/googlefonts/mashanzheng/master/fonts/ttf/MaShanZheng-Regular.ttf \
+            -o assets/fonts/MaShanZheng-Regular.ttf
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/LXGWWenKai-Regular.ttf \
+            -o assets/fonts/LXGWWenKai-Regular.ttf
+          echo '6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb  assets/fonts/MaShanZheng-Regular.ttf' | sha256sum -c -
+          echo '2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b  assets/fonts/LXGWWenKai-Regular.ttf' | sha256sum -c -
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/googlefonts/mashanzheng/master/OFL.txt \
+            -o assets/fonts/OFL-MaShanZheng.txt
+          curl -fsSL --retry 3 \
+            https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/OFL.txt \
+            -o assets/fonts/OFL-LXGWWenKai.txt
+          python make_tap_sound.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
@@ -60,4 +78,3 @@ jobs:
         with:
           name: build-log
           path: build.log
-

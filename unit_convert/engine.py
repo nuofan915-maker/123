@@ -69,4 +69,3 @@ def convert_request(value, source, target, allow_chinese=True):
     if source_cat == "data" and ((source_sym in ("KB","MB","GB","TB") and target_sym in ("KiB","MiB","GiB","TiB")) or (target_sym in ("KB","MB","GB","TB") and source_sym in ("KiB","MiB","GiB","TiB"))):
         notes.append("十进制 1000 与二进制 1024 存储单位之间换算")
     return number, source_sym, target_sym, result, " ".join(notes)
-

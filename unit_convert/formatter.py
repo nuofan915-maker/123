@@ -15,4 +15,3 @@ def format_number(value):
 
 def format_result(number, source, target, result):
     return f"{format_number(number)} {source} = {format_number(result)} {target}"
-
