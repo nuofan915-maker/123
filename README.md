@@ -22,7 +22,7 @@ GitHub Actions [第 8 次构建](https://github.com/nuofan915-maker/123/actions/
 
 ## 快速使用
 
-- 双击 `convert.pyw` 打开 GUI。此文件默认指向 `D:\codexwork`，因此项目不要随意移动。
+- 双击 `convert.pyw` 打开 GUI。启动器从自身所在目录加载项目，可以随项目一起移动。
 - 在项目目录运行 `python -m unit_convert` 也会打开 GUI。
 - 运行 `python -m unit_convert 5 km mi` 使用 CLI。有参数会进入 CLI。
 - 运行 `python -m unit_convert --dialog` 进入适合 Termux:Widget 的逐行输入模式。输入 `100 C`、`F` 即得到结果；第一行直接回车会复用上次的数值和源单位；输入 `q` 退出。

@@ -1,39 +1,31 @@
-"""Generate a simple replaceable PNG launcher icon using only the standard library."""
-import struct
-import zlib
+"""Generate matching Android PNG and Windows ICO launcher assets."""
 from pathlib import Path
 
-SIZE = 256
-
-
-def pixel(x, y):
-    # A blue tile with two white conversion arrows.
-    background = (23, 58, 112)
-    if min(x, y, SIZE - 1 - x, SIZE - 1 - y) < 20:
-        cx = min(max(x, 20), SIZE - 21)
-        cy = min(max(y, 20), SIZE - 21)
-        if (x - cx) ** 2 + (y - cy) ** 2 > 20 ** 2:
-            return (0, 0, 0, 0)
-    top = 105 <= y <= 119 and 57 <= x <= 187
-    bottom = 139 <= y <= 153 and 69 <= x <= 199
-    right_arrow = 176 <= x <= 205 and abs(y - 112) <= (205 - x) // 2 + 2
-    left_arrow = 51 <= x <= 80 and abs(y - 146) <= (x - 51) // 2 + 2
-    return (255, 255, 255, 255) if top or bottom or right_arrow or left_arrow else (*background, 255)
-
-
-def chunk(kind, data):
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+from PIL import Image, ImageDraw
 
 
 def main():
-    rows = b"".join(b"\x00" + b"".join(bytes(pixel(x, y)) for x in range(SIZE)) for y in range(SIZE))
-    png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(rows, 9))
-    png += chunk(b"IEND", b"")
-    Path(__file__).with_name("android_icon.png").write_bytes(png)
+    size = 512
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((8, 8, 504, 504), radius=110, fill=(24, 93, 111, 255))
+
+    # Ruler: distinct even at small desktop-icon sizes.
+    draw.rounded_rectangle((86, 92, 426, 192), radius=22, fill=(255, 255, 255, 255))
+    for x, length in ((132, 39), (177, 25), (222, 39), (267, 25), (312, 39), (357, 25)):
+        draw.line((x, 95, x, 95 + length), fill=(24, 93, 111, 255), width=10)
+
+    # Two-way conversion arrows.
+    white = (255, 255, 255, 255)
+    draw.rounded_rectangle((105, 279, 376, 315), radius=15, fill=white)
+    draw.polygon(((367, 249), (425, 297), (367, 345)), fill=white)
+    draw.rounded_rectangle((136, 383, 407, 419), radius=15, fill=white)
+    draw.polygon(((145, 353), (87, 401), (145, 449)), fill=white)
+
+    root = Path(__file__).resolve().parent
+    image.resize((256, 256), Image.Resampling.LANCZOS).save(root / "android_icon.png")
+    image.save(root / "unit-convert.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (256, 256)])
 
 
 if __name__ == "__main__":
     main()
-
